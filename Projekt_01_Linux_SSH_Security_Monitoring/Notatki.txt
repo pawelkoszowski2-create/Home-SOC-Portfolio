@@ -1,0 +1,125 @@
+NOTATKI – PROJEKT 01: UBUNTU SSH I FAIL2BAN
+==================================================
+
+1. AKTUALIZACJA SYSTEMU
+----------------------
+sudo apt update && sudo apt upgrade -y
+
+Opis: Aktualizacja listy pakietów i zainstalowanych programów.
+
+
+2. INFORMACJE O SYSTEMIE
+-----------------------
+hostname -I
+free -h
+df -h
+
+Opis:
+hostname -I – adres IP serwera.
+free -h – wykorzystanie pamięci RAM.
+df -h – wykorzystanie miejsca na dysku.
+
+
+3. OBSŁUGA SSH
+--------------
+sudo systemctl status ssh
+sudo systemctl enable ssh
+
+Opis:
+status – sprawdzenie działania SSH.
+enable – automatyczne uruchamianie SSH po starcie systemu.
+
+Logowanie z Windows PowerShell:
+ssh socadmin@192.168.8.146
+
+
+4. ANALIZA LOGÓW
+----------------
+sudo journalctl -p warning -n 30
+sudo journalctl -u ssh --since today --no-pager
+sudo journalctl -u ssh -f
+
+Opis:
+journalctl -p warning -n 30 – ostatnie ostrzeżenia systemowe.
+journalctl -u ssh – logi usługi SSH.
+-f – obserwowanie nowych wpisów na bieżąco.
+
+
+5. SPRAWDZANIE SESJI I POŁĄCZEŃ
+-------------------------------
+last -n 10
+who
+ss -tnp
+
+Opis:
+last -n 10 – historia ostatnich logowań.
+who – aktualne sesje użytkowników.
+ss -tnp – aktywne połączenia TCP i procesy.
+
+
+6. FAIL2BAN
+-----------
+sudo systemctl status fail2ban
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+
+Opis:
+Sprawdzanie działania Fail2Ban i ochrony SSH.
+
+
+7. PARAMETRY OCHRONY FAIL2BAN
+-----------------------------
+sudo fail2ban-client get sshd maxretry
+sudo fail2ban-client get sshd bantime
+sudo fail2ban-client get sshd findtime
+
+Wyniki:
+maxretry – 5 prób
+bantime – 600 sekund
+findtime – 600 sekund
+
+
+8. TEST BLOKOWANIA ADRESU IP
+----------------------------
+Blokowanie:
+sudo fail2ban-client set sshd banip 192.168.8.178
+
+Odblokowanie:
+sudo fail2ban-client set sshd unbanip 192.168.8.178
+
+Sprawdzenie:
+sudo fail2ban-client status sshd
+
+Wynik testu:
+- Wykonano jedną ręczną blokadę testową.
+- Połączenie SSH zostało zerwane.
+- Adres IP został odblokowany.
+- Końcowo Currently banned: 0.
+- Total banned: 1.
+
+
+9. ZMIANA HASŁA UŻYTKOWNIKA
+---------------------------
+passwd
+
+Opis: Zmiana hasła aktualnie zalogowanego użytkownika.
+
+
+10. WYKORZYSTANE NARZĘDZIA
+--------------------------
+Ubuntu Server – system operacyjny serwera.
+OpenSSH – zdalne połączenie z serwerem.
+Fail2Ban – blokowanie adresów IP.
+journalctl – analiza logów.
+systemctl – zarządzanie usługami.
+ss – sprawdzanie połączeń sieciowych.
+Proxmox VE – wirtualizacja.
+
+
+UWAGI
+-----
+Testowaliśmy ręczne blokowanie i odblokowywanie IP.
+Nie potwierdziliśmy jeszcze automatycznego blokowania po
+osiągnięciu limitu nieudanych logowań.
+
+To ćwiczenie stanowi podstawę projektu Home SOC Lab.
