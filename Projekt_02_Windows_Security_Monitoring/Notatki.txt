@@ -1,0 +1,110 @@
+NOTATKI – PROJEKT 02: WINDOWS SECURITY MONITORING
+==================================================
+
+1. INFORMACJE O SYSTEMIE
+-----------------------
+systeminfo
+
+Get-ComputerInfo | select WindowsProductName, WindowsVersion
+
+Opis:
+systeminfo – wyświetla informacje o systemie Windows.
+Get-ComputerInfo – pobiera szczegółowe informacje o komputerze.
+select – wybiera tylko wskazane właściwości.
+
+Środowisko:
+- Windows 11 Pro
+- Maszyna wirtualna: windows-soc
+- Proxmox VE 9.3.1
+- 2 vCPU
+- 4 GB RAM
+- Dysk 64 GB
+
+
+2. INSTALACJA I OBSŁUGA SYSMON
+-----------------------------
+cd C:\Sysmon
+dir
+
+.\Sysmon64.exe -s
+.\Sysmon64.exe -accepteula -i
+
+Get-Service Sysmon64
+
+Opis:
+cd – przejście do katalogu Sysmon.
+dir – wyświetlenie plików w katalogu.
+-s – wyświetlenie obsługiwanego schematu konfiguracji.
+-accepteula – automatyczna akceptacja licencji.
+-i – instalacja Sysmon.
+Get-Service – sprawdzenie stanu usługi.
+
+Wynik:
+- Zainstalowano Microsoft Sysmon 15.31.
+- Usługa Sysmon64 działała (Running).
+- Wykorzystano schemat konfiguracji 4.91.
+
+
+3. KONFIGURACJA MONITOROWANIA SIECI
+----------------------------------
+Plik:
+C:\Sysmon\network-config.xml
+
+Zawartość:
+
+<Sysmon schemaversion="4.91">
+  <EventFiltering>
+    <NetworkConnect onmatch="exclude" />
+  </EventFiltering>
+</Sysmon>
+
+Zastosowanie konfiguracji:
+
+.\Sysmon64.exe -c C:\Sysmon\network-config.xml
+
+Opis:
+-c – wczytanie i zastosowanie wskazanej konfiguracji.
+NetworkConnect – monitorowanie połączeń sieciowych.
+onmatch="exclude" – określa regułę wykluczania zdarzeń.
+Pusty filtr wykluczeń – nie wyklucza żadnych połączeń.
+
+Wynik:
+- Konfiguracja została poprawnie zastosowana.
+- Sysmon potwierdził jej aktualizację.
+
+
+4. MONITOROWANIE PROCESÓW
+-------------------------
+Get-Process
+Get-Process notepad
+Start-Process notepad.exe
+
+Opis:
+Get-Process – wyświetlenie uruchomionych procesów.
+Get-Process notepad – wyszukanie procesu Notatnika.
+Start-Process – uruchomienie wskazanego programu.
+
+Wykorzystane zdarzenia Sysmon:
+
+Event ID 1 – Process Create.
+Event ID 5 – Process Terminated.
+
+Analizowane pola:
+Image – ścieżka uruchomionego procesu.
+ParentImage – ścieżka procesu nadrzędnego.
+CommandLine – polecenie uruchamiające proces.
+User – konto użytkownika.
+
+Wynik:
+- Zarejestrowano uruchomienie Notatnika.
+- Zaobserwowano zdarzenia utworzenia i zakończenia procesów.
+- Przeanalizowano podstawowe pola zdarzenia.
+- W jednym z testów ParentImage wskazywał ścieżkę aplikacji Notatnik; nie potwierdzono oczekiwanego łańcucha PowerShell → Notatnik.
+
+
+5. MONITOROWANIE POŁĄCZEŃ SIECIOWYCH
+------------------------------------
+curl.exe https://example.com
+
+Opis:
+curl.exe – wysyła żądanie do wskazanej witry
